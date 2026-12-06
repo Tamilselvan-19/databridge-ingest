@@ -220,7 +220,7 @@
   async function loadHealth() {
     const pill = $("health");
     try {
-      const response = await fetch("/health");
+      const response = await fetch("/health", { cache: "no-store" });
       const data = await response.json();
       pill.textContent = `API healthy · ${data.backend}`;
       pill.classList.add("ok");
@@ -337,11 +337,15 @@
     }
   });
 
+  let runsRequestId = 0;
+
   async function loadRuns() {
     const body = $("runs-body");
+    const requestId = ++runsRequestId;
     try {
-      const response = await fetch("/runs?limit=5");
+      const response = await fetch("/runs?limit=5", { cache: "no-store" });
       const data = await response.json();
+      if (requestId !== runsRequestId) return;
       const runs = data.runs || [];
       if (!runs.length) {
         body.innerHTML = '<tr><td colspan="6" class="muted">No runs yet.</td></tr>';
@@ -368,7 +372,9 @@
         return row;
       }));
     } catch {
-      body.innerHTML = '<tr><td colspan="6" class="muted">Could not load runs.</td></tr>';
+      if (requestId === runsRequestId) {
+        body.innerHTML = '<tr><td colspan="6" class="muted">Could not load runs.</td></tr>';
+      }
     }
   }
 
