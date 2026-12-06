@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 
 from . import __version__
 from .load import Store
@@ -14,6 +14,9 @@ from .pipeline import run_ingest
 from .sources import SourceError, read_api, read_csv, read_json
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+INDEX_HTML = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+SAMPLE_CSV = Path(__file__).resolve().parent.parent / "sample_data" / "customers.csv"
 
 
 @asynccontextmanager
@@ -88,21 +91,13 @@ def runs(limit: int = 20) -> dict:
     return {"runs": store.recent_runs(max(1, min(limit, 100))), "customers": store.count_customers()}
 
 
+@app.get("/sample.csv", include_in_schema=False)
+def sample_csv() -> FileResponse:
+    if not SAMPLE_CSV.exists():
+        raise HTTPException(status_code=404, detail="sample file is not available")
+    return FileResponse(SAMPLE_CSV, media_type="text/csv", filename="customers.csv")
+
+
 @app.get("/", response_class=HTMLResponse)
 def index() -> str:
-    return """
-    <html><head><title>DataBridge</title>
-    <style>body{font-family:system-ui;margin:3rem;max-width:46rem;line-height:1.5}
-    code{background:#f2f2f2;padding:2px 5px;border-radius:4px}</style></head>
-    <body>
-      <h1>DataBridge</h1>
-      <p>Customer data ingestion, validation and loading. This service exposes:</p>
-      <ul>
-        <li><code>GET /health</code> service and backend check</li>
-        <li><code>POST /ingest</code> multipart <code>file</code> (.csv or .json) or form field <code>source_url</code></li>
-        <li><code>GET /runs</code> recent runs and customer count</li>
-      </ul>
-      <p>Rejected rows are written with a reason per row so a bad file fails loudly
-      instead of reaching the table.</p>
-    </body></html>
-    """
+    return INDEX_HTML

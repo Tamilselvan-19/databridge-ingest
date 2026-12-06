@@ -34,6 +34,22 @@ def test_health(client):
     assert response.json()["backend"] == "sqlite"
 
 
+def test_index_page_has_upload_demo(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "DataBridge" in response.text
+    assert "Ingest a file" in response.text
+    assert "/sample.csv" in response.text
+
+
+def test_sample_csv_is_downloadable(client):
+    response = client.get("/sample.csv")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/csv")
+    assert "external_id" in response.text
+
+
 def test_ingest_csv_upload(client):
     payload = _csv_bytes(
         [

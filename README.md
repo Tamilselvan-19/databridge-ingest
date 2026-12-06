@@ -72,12 +72,17 @@ python -m databridge ingest sample_data/customers.csv \
 uvicorn databridge.api:app --reload
 ```
 
+Open http://127.0.0.1:8000 for the upload demo: drag in a CSV/JSON file or click
+**Load sample CSV** to see the read/loaded/rejected summary and recent runs.
+
 ```bash
 curl http://127.0.0.1:8000/health
 
 curl -F "file=@sample_data/customers.csv" http://127.0.0.1:8000/ingest
 
 curl "http://127.0.0.1:8000/runs?limit=5"
+
+curl -O http://127.0.0.1:8000/sample.csv
 ```
 
 `POST /ingest` accepts a multipart `file` (`.csv` or `.json`, 5 MB limit) or a form field
