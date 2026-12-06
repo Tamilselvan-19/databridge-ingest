@@ -1,5 +1,7 @@
 # DataBridge
 
+**Live:** https://databridge-ingest.onrender.com · **CI:** [![ci](https://github.com/Tamilselvan-19/databridge-ingest/actions/workflows/ci.yml/badge.svg)](https://github.com/Tamilselvan-19/databridge-ingest/actions/workflows/ci.yml)
+
 Customer data ingestion, validation and loading. Reads CSV, JSON, Excel and paginated REST APIs,
 rejects bad rows with a reason instead of failing silently, and upserts the rest into SQLite or
 Postgres so reruns are safe.
@@ -83,7 +85,8 @@ curl "http://127.0.0.1:8000/runs?limit=5"
 
 ## Deploy on Render
 
-The repo includes `render.yaml` (Blueprint) and a `Dockerfile`.
+The repo includes `render.yaml` (Blueprint) and a `Dockerfile`. The live instance is a Docker
+web service on Render's free plan, built from `main` on every push.
 
 **Blueprint (recommended):** push this repo to GitHub, then in Render choose
 **New → Blueprint**, pick the repo, and apply. Render reads `render.yaml` and creates the
