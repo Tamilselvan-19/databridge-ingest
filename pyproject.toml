@@ -1,0 +1,29 @@
+[project]
+name = "databridge"
+version = "0.1.0"
+description = "Customer data ingestion, validation and loading with checkpointed reruns"
+requires-python = ">=3.10"
+dependencies = [
+    "typer>=0.12,<1.0",
+    "pandas>=2.2",
+    "openpyxl>=3.1",
+    "requests>=2.32",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "psycopg[binary]>=3.2",
+]
+
+[project.scripts]
+databridge = "databridge.cli:app"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["databridge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

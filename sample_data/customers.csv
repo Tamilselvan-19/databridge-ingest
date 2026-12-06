@@ -1,0 +1,11 @@
+external_id,name,email,signup_date,country,plan,amount
+C-1001,Meera Raman,meera@example.com,2026-01-14,IN,pro,49
+C-1002,Arun Kumar,arun@example.com,14/02/2026,IN,free,0
+C-1003,Priya Nair,priya@example.com,2026-02-03,SG,enterprise,499
+C-1004,Rahul Das,rahul@example.com,2026-02-10,IN,pro,49
+C-1005,Sneha Iyer,sneha@example.com,2026-02-12,IN,free,0
+C-1006,Test User,not-an-email,2026-02-14,IN,free,0
+C-1007,Bad Date,baddate@example.com,31/31/2026,IN,pro,49
+C-1001,Meera Duplicate,meera@example.com,2026-01-14,IN,pro,49
+C-1009,Nina Fernandes,nina@example.com,2026-03-01,US,gold,10
+C-1010,Omar Sheikh,omar@example.com,2026-03-02,AE,pro,49

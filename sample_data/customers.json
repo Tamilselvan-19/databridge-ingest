@@ -1,0 +1,29 @@
+[
+  {
+    "external_id": "J-2001",
+    "name": "Ananya Rao",
+    "email": "ananya@example.com",
+    "signup_date": "2026-03-05",
+    "country": "IN",
+    "plan": "pro",
+    "amount": "49"
+  },
+  {
+    "external_id": "J-2002",
+    "name": "Karthik M",
+    "email": "karthik@example.com",
+    "signup_date": "2026-03-07",
+    "country": "IN",
+    "plan": "free",
+    "amount": "0"
+  },
+  {
+    "external_id": "J-2003",
+    "name": "Lena Fischer",
+    "email": "lena@example.com",
+    "signup_date": "2026-03-09",
+    "country": "DE",
+    "plan": "enterprise",
+    "amount": "999"
+  }
+]
