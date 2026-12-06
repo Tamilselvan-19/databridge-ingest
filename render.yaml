@@ -11,3 +11,5 @@ services:
         value: 3.12.7
       - key: DATABRIDGE_DB
         value: /tmp/databridge.db
+      - key: DATABRIDGE_REJECTS
+        value: /tmp/rejects.csv

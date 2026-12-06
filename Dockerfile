@@ -2,7 +2,8 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    DATABRIDGE_DB=/tmp/data/databridge.db
+    DATABRIDGE_DB=/tmp/data/databridge.db \
+    DATABRIDGE_REJECTS=/tmp/data/rejects.csv
 
 WORKDIR /app
 
