@@ -172,3 +172,80 @@ class Store:
             if isinstance(row, (sqlite3.Row, dict)):
                 return int(row["n"])
             return int(row[0])
+
+    def get_run(self, run_id: str) -> dict | None:
+        with self._connect() as connection:
+            cursor = connection.cursor()
+            cursor.execute(self._sql("SELECT * FROM ingest_runs WHERE id = ?"), (run_id,))
+            row = cursor.fetchone()
+            return dict(row) if row else None
+
+    def stats(self) -> dict:
+        with self._connect() as connection:
+            cursor = connection.cursor()
+            cursor.execute("SELECT COUNT(*) AS n FROM customers")
+            customers = int(cursor.fetchone()["n"])
+
+            cursor.execute(
+                "SELECT COUNT(*) AS runs, COALESCE(SUM(loaded), 0) AS loaded, "
+                "COALESCE(SUM(rejected), 0) AS rejected FROM ingest_runs"
+            )
+            totals = cursor.fetchone()
+
+            cursor.execute(
+                "SELECT plan, COUNT(*) AS n FROM customers "
+                "GROUP BY plan ORDER BY n DESC, plan"
+            )
+            by_plan = {row["plan"]: int(row["n"]) for row in cursor.fetchall()}
+
+            cursor.execute(
+                "SELECT COALESCE(country, 'Unknown') AS country, COUNT(*) AS n "
+                "FROM customers GROUP BY COALESCE(country, 'Unknown') "
+                "ORDER BY n DESC, country"
+            )
+            by_country = {row["country"]: int(row["n"]) for row in cursor.fetchall()}
+
+            cursor.execute(
+                self._sql("SELECT * FROM ingest_runs ORDER BY started_at DESC LIMIT ?"),
+                (1,),
+            )
+            row = cursor.fetchone()
+            last_run = dict(row) if row else None
+
+        return {
+            "customers": customers,
+            "runs": int(totals["runs"]),
+            "loaded": int(totals["loaded"]),
+            "rejected": int(totals["rejected"]),
+            "by_plan": by_plan,
+            "by_country": by_country,
+            "last_run": last_run,
+        }
+
+    def list_customers(self, plan: str | None = None, country: str | None = None) -> list[dict]:
+        query = (
+            "SELECT external_id, name, email, signup_date, country, plan, amount "
+            "FROM customers"
+        )
+        clauses: list[str] = []
+        params: list[str] = []
+        if plan:
+            clauses.append("plan = ?")
+            params.append(plan.lower())
+        if country:
+            clauses.append("country = ?")
+            params.append(country.upper())
+        if clauses:
+            query += " WHERE " + " AND ".join(clauses)
+        query += " ORDER BY external_id"
+
+        with self._connect() as connection:
+            cursor = connection.cursor()
+            cursor.execute(self._sql(query), tuple(params))
+            return [dict(row) for row in cursor.fetchall()]
+
+    def ping(self) -> None:
+        with self._connect() as connection:
+            cursor = connection.cursor()
+            cursor.execute("SELECT 1")
+            cursor.fetchone()

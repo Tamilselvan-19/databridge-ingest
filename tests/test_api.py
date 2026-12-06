@@ -78,3 +78,42 @@ def test_ingest_rejects_wrong_file_type(client):
 
 def test_ingest_requires_input(client):
     assert client.post("/ingest").status_code == 400
+
+
+def test_stats_and_run_detail(client):
+    payload = _csv_bytes(
+        [
+            ["C-1", "Meera", "meera@example.com", "2026-01-14", "IN", "pro", "49"],
+            ["C-2", "Arun", "arun@example.com", "2026-01-15", "IN", "free", "0"],
+            ["C-3", "Lena", "lena@example.com", "2026-01-16", "DE", "free", "0"],
+        ]
+    )
+    response = client.post("/ingest", files={"file": ("customers.csv", payload, "text/csv")})
+    assert response.status_code == 200, response.text
+    run_id = response.json()["run_id"]
+
+    stats = client.get("/stats").json()
+    assert stats["customers"] == 3
+    assert stats["runs"] == 1
+    assert stats["loaded"] == 3
+    assert stats["rejected"] == 0
+    assert stats["by_plan"] == {"free": 2, "pro": 1}
+    assert stats["by_country"] == {"IN": 2, "DE": 1}
+
+    detail = client.get(f"/runs/{run_id}")
+    assert detail.status_code == 200
+    assert detail.json()["id"] == run_id
+    assert detail.json()["loaded"] == 3
+    assert client.get("/runs/nope").status_code == 404
+
+
+def test_health_returns_503_when_database_fails(client, monkeypatch):
+    from databridge.load import Store
+
+    def fail(self):
+        raise RuntimeError("database down")
+
+    monkeypatch.setattr(Store, "ping", fail)
+    response = client.get("/health")
+    assert response.status_code == 503
+    assert response.json()["detail"] == "database unavailable"

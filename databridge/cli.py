@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import json
 import sys
 from pathlib import Path
@@ -111,6 +112,60 @@ def report(db: str = typer.Option(None, "--db"), limit: int = typer.Option(10)):
             f"loaded={run['loaded']:<5} rejected={run['rejected']:<4} {run['source']}"
         )
     typer.echo(f"customers in table: {store.count_customers()}")
+
+
+@app.command()
+def stats(db: str = typer.Option(None, "--db")):
+    """Show customer totals plus plan and country breakdowns."""
+    store = Store(db)
+    store.init()
+    data = store.stats()
+    typer.echo(
+        f"customers={data['customers']} runs={data['runs']} "
+        f"loaded={data['loaded']} rejected={data['rejected']}"
+    )
+    if data["by_plan"]:
+        typer.echo(
+            "by plan: "
+            + ", ".join(f"{key}={value}" for key, value in data["by_plan"].items())
+        )
+    if data["by_country"]:
+        typer.echo(
+            "by country: "
+            + ", ".join(f"{key}={value}" for key, value in data["by_country"].items())
+        )
+    if data["last_run"]:
+        last = data["last_run"]
+        typer.echo(f"last run: {last['id']} {last['status']} {last['started_at']}")
+
+
+@app.command()
+def export(
+    out: str = typer.Option("data/customers.csv", "--out", help="Destination CSV path"),
+    db: str = typer.Option(None, "--db"),
+    plan: str = typer.Option(None, "--plan", help="Only this plan"),
+    country: str = typer.Option(None, "--country", help="Only this country code"),
+):
+    """Export loaded customers to CSV, optionally filtered by plan or country."""
+    store = Store(db)
+    store.init()
+    rows = store.list_customers(plan=plan, country=country)
+    path = Path(out)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fieldnames = [
+        "external_id",
+        "name",
+        "email",
+        "signup_date",
+        "country",
+        "plan",
+        "amount",
+    ]
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+    typer.echo(f"exported {len(rows)} customers to {path}")
 
 
 if __name__ == "__main__":

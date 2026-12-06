@@ -18,8 +18,12 @@ Built as a small, inspectable alternative to a pile of one-off import scripts.
 - **Checkpoints**: a killed API pull resumes from the next page with `--resume`.
 - **Structured logs**: one JSON object per line on stderr (`run_started`, `retry`, `page_fetched`,
   `validation_complete`, `load_complete`), ready for Render's log stream or any log shipper.
-- **Run history**: every run is stored in `ingest_runs` and shown by `databridge report`.
-- **API**: FastAPI wrapper (`/health`, `/ingest`, `/runs`) for Render or any container host.
+- **Run history**: every run is stored in `ingest_runs` and shown by `databridge report`,
+  with per-run detail at `GET /runs/{run_id}`.
+- **Stats and export**: `databridge stats` shows customer/run totals plus plan and country
+  breakdowns; `databridge export` writes a filtered CSV. The demo page renders the same
+  aggregates.
+- **API**: FastAPI wrapper (`/health`, `/ingest`, `/runs`, `/stats`) for Render or any container host.
 
 ## Quickstart
 
@@ -30,6 +34,8 @@ pip install -r requirements-dev.txt
 
 python -m databridge ingest sample_data/customers.csv --db data/dev.db
 python -m databridge report --db data/dev.db
+python -m databridge stats --db data/dev.db
+python -m databridge export --db data/dev.db --out data/customers.csv --plan pro
 pytest
 ```
 
@@ -82,9 +88,15 @@ curl -F "file=@sample_data/customers.csv" http://127.0.0.1:8000/ingest
 
 curl "http://127.0.0.1:8000/runs?limit=5"
 
+curl http://127.0.0.1:8000/stats
+
+curl http://127.0.0.1:8000/runs/<run_id>
+
 curl -O http://127.0.0.1:8000/sample.csv
 ```
 
+`/health` runs a database `SELECT 1` and returns 503 when the backend is unreachable. `/stats`
+returns totals plus plan and country breakdowns; `/runs/{run_id}` returns one run or 404.
 `POST /ingest` accepts a multipart `file` (`.csv` or `.json`, 5 MB limit) or a form field
 `source_url` pointing at a paginated API.
 
@@ -119,7 +131,7 @@ create a Render Postgres instance and set `DATABRIDGE_DB` to its internal connec
 | `pipeline.py` | Validate → upsert → write rejects → summary |
 | `logging_utils.py` | JSON-lines events on stderr |
 | `checkpoint.py` | Per-source JSON checkpoint for API pulls |
-| `cli.py` | `ingest`, `validate`, `report` |
+| `cli.py` | `ingest`, `validate`, `report`, `stats`, `export` |
 | `api.py` | FastAPI app used on Render |
 
 Validation reasons: `missing_<field>`, `invalid_email`, `invalid_signup_date`, `invalid_plan`,

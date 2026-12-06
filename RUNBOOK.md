@@ -52,12 +52,25 @@ python -m databridge report --db data/dev.db
 ```
 
 Or over HTTP: `GET /runs?limit=20`. Each record has start/finish time, counts, status and
-source.
+source. Fetch one run with `GET /runs/{run_id}`.
+
+## Profile and export data
+
+```bash
+python -m databridge stats --db data/dev.db
+python -m databridge export --db data/dev.db --out data/customers.csv
+python -m databridge export --db data/dev.db --out data/pro.csv --plan pro --country IN
+```
+
+`stats` prints customer/run totals, plan and country breakdowns, and the latest run. `export`
+writes the selected customers to CSV with the original columns. The demo page at `/` shows the
+same aggregate stats; the JSON is at `GET /stats`.
 
 ## Render specifics
 
-- Health check: `GET /health` should return `{"status":"ok",...}`. A failing health check
-  means the process did not start; check the Render logs for an import error.
+- Health check: `GET /health` should return `{"status":"ok",...}`. It now runs a database
+  `SELECT 1`; a 503 means the app started but the database is unreachable. Check the Render
+  logs and `DATABRIDGE_DB`.
 - Free plan: `DATABRIDGE_DB=/tmp/databridge.db` is wiped on redeploy. That is fine for a
   demo; for real data attach Render Postgres and set `DATABRIDGE_DB` to the internal URL.
 - After changing env vars, Render redeploys automatically. Verify with `/health` and a small

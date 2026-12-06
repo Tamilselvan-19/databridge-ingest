@@ -31,6 +31,10 @@ app = FastAPI(title="DataBridge", version=__version__, lifespan=lifespan)
 @app.get("/health")
 def health() -> dict:
     store = Store()
+    try:
+        store.ping()
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="database unavailable") from exc
     return {
         "status": "ok",
         "version": __version__,
@@ -89,6 +93,23 @@ def runs(limit: int = 20) -> dict:
     store = Store()
     store.init()
     return {"runs": store.recent_runs(max(1, min(limit, 100))), "customers": store.count_customers()}
+
+
+@app.get("/stats")
+def stats() -> dict:
+    store = Store()
+    store.init()
+    return store.stats()
+
+
+@app.get("/runs/{run_id}")
+def run_detail(run_id: str) -> dict:
+    store = Store()
+    store.init()
+    run = store.get_run(run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail="run not found")
+    return run
 
 
 @app.get("/sample.csv", include_in_schema=False)

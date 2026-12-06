@@ -37,3 +37,29 @@ def test_cli_validate_exits_non_zero_on_bad_file():
     result = runner.invoke(app, ["validate", str(bad)])
     assert result.exit_code == 1
     assert "missing required columns" in result.output
+
+
+def test_cli_stats_and_export(tmp_path):
+    db = tmp_path / "cli.db"
+    runner.invoke(
+        app,
+        ["ingest", str(SAMPLE), "--db", str(db), "--rejects", str(tmp_path / "r.csv")],
+    )
+
+    result = runner.invoke(app, ["stats", "--db", str(db)])
+    assert result.exit_code == 0, result.output
+    assert "customers=6" in result.output
+    assert "runs=1" in result.output
+    assert "by plan:" in result.output
+
+    out = tmp_path / "customers.csv"
+    result = runner.invoke(
+        app,
+        ["export", "--db", str(db), "--out", str(out), "--plan", "pro"],
+    )
+    assert result.exit_code == 0, result.output
+    assert "exported 3 customers" in result.output
+    text = out.read_text(encoding="utf-8")
+    assert "external_id" in text
+    assert "C-1001" in text
+    assert "C-1002" not in text
