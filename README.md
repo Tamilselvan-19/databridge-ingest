@@ -86,7 +86,8 @@ curl "http://127.0.0.1:8000/runs?limit=5"
 ## Deploy on Render
 
 The repo includes `render.yaml` (Blueprint) and a `Dockerfile`. The live instance is a Docker
-web service on Render's free plan, built from `main` on every push.
+web service on Render's free plan, deployed from `main` as a public Git repository. Public-repo
+services do not auto-deploy, so redeploy from the Render dashboard after a push.
 
 **Blueprint (recommended):** push this repo to GitHub, then in Render choose
 **New → Blueprint**, pick the repo, and apply. Render reads `render.yaml` and creates the
