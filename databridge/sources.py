@@ -31,7 +31,10 @@ def read_csv(path: str | Path) -> list[dict]:
     path = Path(path)
     if not path.exists():
         raise SourceError(f"file not found: {path}")
-    frame = pd.read_csv(path, dtype=str, keep_default_na=False)
+    try:
+        frame = pd.read_csv(path, dtype=str, keep_default_na=False)
+    except pd.errors.EmptyDataError as exc:
+        raise SourceError(f"{path}: file is empty") from exc
     _check_headers(frame.columns, str(path))
     return _records(frame)
 

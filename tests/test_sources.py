@@ -47,6 +47,19 @@ def test_csv_reads_strings_and_keeps_blanks(tmp_path):
     assert rows[0]["amount"] == "49"
 
 
+def test_csv_with_only_headers_returns_no_rows(tmp_path):
+    path = tmp_path / "empty.csv"
+    path.write_text("external_id,name,email,signup_date\n", encoding="utf-8")
+    assert read_csv(path) == []
+
+
+def test_zero_byte_csv_raises_source_error(tmp_path):
+    path = tmp_path / "zero.csv"
+    path.write_text("", encoding="utf-8")
+    with pytest.raises(SourceError, match="file is empty"):
+        read_csv(path)
+
+
 def test_json_accepts_wrapped_and_bare_lists(tmp_path):
     bare = tmp_path / "bare.json"
     bare.write_text(
